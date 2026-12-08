@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.android.multiplatform.library)
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 kotlin {
@@ -39,6 +40,7 @@ kotlin {
         androidMain {
             dependencies {
                 implementation(project(":plugin-interface-aidl"))
+                implementation(libs.kotlinx.serialization.core)
             }
         }
     }

@@ -12,12 +12,14 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.IBinder
 import android.util.Log
+import com.ucasoft.android.xml.decoder.getXmlDecode
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.IImportPluginCallback
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.IImportPluginInterface
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.model.ImportPluginData
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportPluginCallback
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportSource
 import com.ucasoft.modernMoney.plugin.interfaces.imports.model.toModel
+import kotlinx.serialization.Serializable
 import java.io.ByteArrayOutputStream
 
 actual class PluginManager(private val context: Context) {
@@ -95,27 +97,36 @@ actual class PluginManager(private val context: Context) {
     }
 }
 
-fun ResolveInfo.toPluginInfo(context: Context): PluginInfo {
+fun <T: PluginInfo> ResolveInfo.toPluginInfo(context: Context, clazz: Class<T>): T? {
     val serviceInfo = this.serviceInfo
     val metaData = serviceInfo.metaData
-    val pluginType = when (metaData.getString("com.ucasoft.modernMoney.PLUGIN_TYPE")) {
-        "IMPORT" -> PluginType.IMPORT
-        "PARSER" -> PluginType.PARSER
-        else -> throw IllegalArgumentException("Unknown plugin type: ${metaData.getString("com.ucasoft.modernMoney.PLUGIN_TYPE")}")
+    val infoId = metaData.getInt("com.ucasoft.modernMoney.PLUGIN_INFO", 0)
+    if (infoId == 0) {
+        return null
     }
+
+    val pluginResources = context.packageManager.getResourcesForApplication(serviceInfo.applicationInfo)
+    val info = pluginResources.getXmlDecode<RemotePluginInfo>(infoId)
     val icon = context.packageManager.getApplicationIcon(serviceInfo.applicationInfo)
     return PluginInfo(
-        author = metaData.getString("com.ucasoft.modernMoney.PLUGIN_AUTHOR") ?: serviceInfo.packageName,
-        packageName = serviceInfo.packageName,
-        serviceClassName = serviceInfo.name,
-        icon = icon.toByteArray(),
-        title = metaData.getString("com.ucasoft.modernMoney.PLUGIN_TITLE") ?: serviceInfo.name,
-        description = metaData.getString("com.ucasoft.modernMoney.PLUGIN_DESCRIPTION")
-            ?: metaData.getString("com.ucasoft.modernMoney.PLUGIN_TITLE")
-            ?: serviceInfo.name,
-        type = pluginType
-    )
+            author = serviceInfo.packageName,
+            packageName = serviceInfo.packageName,
+            serviceClassName = serviceInfo.name,
+            icon = icon.toByteArray(),
+            title = info.title,
+            description = info.description,
+            type = info.type
+        )
 }
+
+@Serializable
+data class RemotePluginInfo(
+    val type: PluginType,
+    val title: String,
+    val description: String,
+    val numbers: String = "",
+    val pushPackages: String = ""
+)
 
 fun Drawable.toByteArray(): ByteArray {
     val bitmap = if (this is BitmapDrawable) {
