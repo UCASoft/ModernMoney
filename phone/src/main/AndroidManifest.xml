@@ -32,4 +32,9 @@
                   android:label="@string/currency_rates_provider_label"
                   android:syncable="true" />
     </application>
+    <queries>
+        <intent>
+            <action android:name="com.ucasoft.modernMoney.PLUGIN" />
+        </intent>
+    </queries>
 </manifest>

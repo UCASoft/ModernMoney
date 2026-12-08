@@ -20,12 +20,10 @@ import androidx.compose.ui.Modifier
 import com.ucasoft.components.fileSelectors.rememberJsonPicker
 import com.ucasoft.modernMoney.imports.ImportPluginProcessor
 import com.ucasoft.modernMoney.imports.ImportStatus
-import com.ucasoft.modernMoney.imports.PercentageProgress
 import com.ucasoft.modernMoney.imports.ProgressStatus
+import com.ucasoft.modernMoney.plugin.interfaces.PluginInfo
 import com.ucasoft.modernMoney.plugin.interfaces.PluginManager
 import com.ucasoft.modernMoney.plugin.interfaces.PluginType
-import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportPluginCallback
-import com.ucasoft.modernMoney.plugin.interfaces.imports.model.ImportPluginData
 import com.ucasoft.modernMoney.ui.toImageBitmap
 import com.ucasoft.modern_money.shared.generated.resources.Res
 import com.ucasoft.modern_money.shared.generated.resources.import_summary
@@ -44,7 +42,7 @@ fun ImportPreference() {
     var importProviderId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val providers = remember(pluginManager) {
-        pluginManager.loadPlugins()
+        pluginManager.loadPlugins<PluginInfo>()
             .filter { it.type == PluginType.IMPORT }
     }
 
@@ -108,7 +106,7 @@ fun <T> StatusListPreference(
                 is ImportStatus.Error -> Text("Error: ${status.message}")
             }
         },
-        enabled = status !is ImportStatus.Loading<*, *>,
+        enabled = items.isNotEmpty() && status !is ImportStatus.Loading<*, *>,
         widgetContainer = {
             if (status is ImportStatus.Loading<*, *>) {
                 if (progressPercent != null) {

@@ -1,6 +1,6 @@
 package com.ucasoft.modernMoney.plugin.interfaces
 
-data class PluginInfo(
+open class PluginInfo(
     val author: String,
     val packageName: String,
     val serviceClassName: String,

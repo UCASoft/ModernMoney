@@ -17,7 +17,11 @@ kotlin {
 
 android {
     namespace = "com.ucasoft.modernMoney"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ucasoft.modernMoney"

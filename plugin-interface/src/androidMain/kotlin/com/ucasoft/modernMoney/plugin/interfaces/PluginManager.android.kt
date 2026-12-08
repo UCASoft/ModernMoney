@@ -21,9 +21,13 @@ import com.ucasoft.modernMoney.plugin.interfaces.imports.model.toModel
 import java.io.ByteArrayOutputStream
 
 actual class PluginManager(private val context: Context) {
-    actual fun loadPlugins() =
-        context.packageManager.queryIntentServices(Intent("com.ucasoft.modernMoney.PLUGIN"), PackageManager.GET_META_DATA).map {
-            it.toPluginInfo(context)
+
+    actual inline fun <reified T: PluginInfo> loadPlugins()
+        = loadPlugins(T::class.java)
+
+    fun <T: PluginInfo> loadPlugins(clazz: Class<T>) =
+        context.packageManager.queryIntentServices(Intent("com.ucasoft.modernMoney.PLUGIN"), PackageManager.GET_META_DATA).mapNotNull {
+            it.toPluginInfo(context, clazz)
         }
 
     actual fun initImportPlugin(pluginInfo: PluginInfo, source: ImportSource?, callback: ImportPluginCallback) {

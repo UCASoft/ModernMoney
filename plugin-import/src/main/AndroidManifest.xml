@@ -8,16 +8,9 @@
             <intent-filter>
                 <action android:name="com.ucasoft.modernMoney.PLUGIN" />
             </intent-filter>
-
             <meta-data
-                android:name="com.ucasoft.modernMoney.PLUGIN_TYPE"
-                android:value="IMPORT" />
-            <meta-data
-                android:name="com.ucasoft.modernMoney.PLUGIN_TITLE"
-                android:value="Import from UCASoft Money" />
-            <meta-data
-                android:name="com.ucasoft.modernMoney.PLUGIN_DESCRIPTION"
-                android:value="Import a Money JSON backup" />
+                android:name="com.ucasoft.modernMoney.PLUGIN_INFO"
+                android:resource="@xml/plugin_info" />
         </service>
     </application>
 

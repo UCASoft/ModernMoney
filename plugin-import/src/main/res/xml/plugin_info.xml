@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin-info
+    type="IMPORT"
+    title="Import from UCASoft Money"
+    description="Import a Money JSON backup"
+/>
