@@ -85,9 +85,6 @@ kotlin {
         }
 
         jvmTest {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
         }
 
         androidMain {

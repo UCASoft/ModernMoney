@@ -2,7 +2,7 @@ package com.ucasoft.modernMoney.ui.pages.account
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import com.ucasoft.modernMoney.model.Account
 import com.ucasoft.modernMoney.model.AccountCurrency
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountCurrencyDropDown(account: Account?, current: AccountCurrency?, label: String = "Currency", isEmptyAllowed: Boolean = true, onCurrencySelected: (AccountCurrency?) -> Unit) {
 

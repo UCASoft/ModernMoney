@@ -3,7 +3,7 @@ package com.ucasoft.modernMoney.ui.pages.payee
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,7 +16,6 @@ import com.ucasoft.modernMoney.ui.components.EntityDropDown
 import com.ucasoft.modernMoney.viewModels.payee.PayeesViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PayeeDropDown(current: Payee?, label: String = "Payee", isEmptyAllowed: Boolean = true, onPayeeSelected: (Payee?) -> Unit) {
 
