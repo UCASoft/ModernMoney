@@ -18,9 +18,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
-import kotlinx.datetime.format.DateTimeComponents
-import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
@@ -34,9 +35,9 @@ fun DateInput(value: Instant?, modifier: Modifier = Modifier, wholeDay: Boolean 
 
     Box(modifier = modifier) {
         OutlinedTextField(
-            value = value?.format(DateTimeComponents.Format {
-                year(); char('-'); monthNumber(); char('-'); day()
-            }) ?: "",
+            value = value?.toLocalDateTime(TimeZone.currentSystemDefault())
+                ?.date
+                ?.format(LocalDate.Formats.ISO) ?: "",
             onValueChange = {},
             label = { Text("Date") },
             readOnly = true,

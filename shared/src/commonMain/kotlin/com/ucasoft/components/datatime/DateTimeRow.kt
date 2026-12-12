@@ -15,14 +15,12 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
-import kotlinx.datetime.format.DateTimeComponents
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateTimeRow(value: Instant, onValueChange: (Instant) -> Unit) {
 
@@ -40,7 +38,7 @@ fun DateTimeRow(value: Instant, onValueChange: (Instant) -> Unit) {
             modifier = Modifier.weight(1f).padding(8.dp, 4.dp)
         ) {
             OutlinedTextField(
-                value = value.format(DateTimeComponents.Format {
+                value = localDateTime.time.format(LocalTime.Format {
                     hour(); char(':'); minute()
                 }),
                 onValueChange = {},
