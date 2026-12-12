@@ -21,6 +21,7 @@ class PayeeViewModel(private val payeeDao: PayeeDao, id: Long?) : LogoEntityView
     init {
         viewModelScope.launch {
             payeeDao.allPayees().collect {
+                allPayeesAliases.clear()
                 it.filterNot { it.id == id }.forEach { payee ->
                     payee.aliases.forEach {
                         allPayeesAliases[it] = payee.name

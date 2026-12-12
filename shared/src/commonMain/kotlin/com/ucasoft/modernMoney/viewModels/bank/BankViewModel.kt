@@ -21,7 +21,10 @@ class BankViewModel(private val bankDao: BankDao, id: Long?): LogoEntityViewMode
 
     init {
         viewModelScope.launch {
-            bankDao.allBanks().collect { allBanks.addAll(it.filterNot { it.id == id }.map { it.toBank() }) }
+            bankDao.allBanks().collect {
+                allBanks.clear()
+                allBanks.addAll(it.filterNot { it.id == id }.map { it.toBank() })
+            }
         }
         if (id != null) {
             viewModelScope.launch {
