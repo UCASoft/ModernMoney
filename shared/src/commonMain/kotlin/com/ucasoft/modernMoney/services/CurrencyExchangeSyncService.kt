@@ -4,6 +4,7 @@ import com.ucasoft.modernMoney.db.model.CurrencyExchange
 import com.ucasoft.modernMoney.db.repositories.CurrencyExchangeRepository
 import com.ucasoft.modernMoney.db.repositories.CurrencyRepository
 import com.ucasoft.modernMoney.network.CurrencyExchangeClient
+import kotlinx.coroutines.CancellationException
 
 class CurrencyExchangeSyncService(
     private val currencyRepository: CurrencyRepository,
@@ -11,28 +12,29 @@ class CurrencyExchangeSyncService(
     private val currencyExchangeRepository: CurrencyExchangeRepository
 ) {
     suspend fun sync(): CurrencyExchangeSyncResult = try {
-        currencyRepository.visibleCurrencies.collect { currencies ->
-            if (currencies.isEmpty()) return@collect
-
-            val codes = currencies.map { from ->
-                from.code to currencies.filter { it != from }.map { it.code }
-            }
-
-            val exchanges = mutableListOf<CurrencyExchange>()
-            for (code in codes) {
-                exchanges.addAll(
-                    currencyExchangeClient.fetchExchangeRates(code)
-                        .map { CurrencyExchange(code.first, it.key, it.value) })
-            }
-
-            currencyExchangeRepository.refresh(exchanges)
-
-            CurrencyExchangeSyncResult.Success(exchanges.size)
+        val currencies = currencyRepository.visibleCurrencies()
+        if (currencies.size < 2) {
+            currencyExchangeRepository.refresh(emptyList())
+            return CurrencyExchangeSyncResult.Success(0)
         }
+
+        val codes = currencies.map { from ->
+            from.code to currencies.filter { it != from }.map { it.code }
+        }
+
+        val exchanges = codes.flatMap { code ->
+            currencyExchangeClient.fetchExchangeRates(code)
+                .map { CurrencyExchange(code.first, it.key, it.value) }
+        }
+
+        currencyExchangeRepository.refresh(exchanges)
+
+        CurrencyExchangeSyncResult.Success(exchanges.size)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         CurrencyExchangeSyncResult.Failure(e)
     }
-
 }
 
 sealed class CurrencyExchangeSyncResult {
