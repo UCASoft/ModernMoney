@@ -25,6 +25,7 @@ import com.ucasoft.modernMoney.db.model.Account as DbAccount
 @MapEmbedded("account", `for` = [FullAccount::class])
 @MapEmbedded("bank", `for` = [DbAccount::class])
 data class Account(
+    val id: Long = 0L,
     val name: String = "",
     val currencies: List<AccountCurrency> = emptyList(),
     @MapConvert<FullAccount, Account, BankResolver>(BankResolver::class, "bankId")
@@ -32,9 +33,6 @@ data class Account(
     val order: Int = 0,
     val cards: List<AccountCard> = emptyList()
 ) : KeyEntity<Long> {
-    var id: Long = 0L
-        internal set
-
     override val key: Long
         get() = id
 
@@ -55,14 +53,13 @@ fun ImportAccount.toModernMoney(backupCurrencies: List<ImportAccountCurrency>, c
 
     val bank = banks.firstOrNull { it.id == bankId?.toLong() }
     return Account(
+        id = id.toLong(),
         name = name,
         currencies = backupCurrencies.filter { it.accountId == id }.map { currency ->
-            AccountCurrency(id.toLong(), currencies.first { it.code == currency.currencyCode.trim() })
+            AccountCurrency(accountId = id.toLong(), currency = currencies.first { it.code == currency.currencyCode.trim() })
         },
         bank = bank,
         cards = cards.filter { it.accountId == id }.map { it.toAccountCard() },
         order = order
-    ).also {
-        it.id = id.toLong()
-    }
+    )
 }

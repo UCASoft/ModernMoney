@@ -40,7 +40,7 @@ class TransactionViewModel(
                 combine(transactionDao.transactionById(id), accountRepository.accounts, accountCurrencyRepository.accountCurrencies, categoryRepository.categories, payeeRepository.payees) {
                         transaction, accounts, accountCurrencies, categories, payees ->
                         transaction to TransactionMapContext(accounts, accountCurrencies, categories, payees)
-                }.collect { (transaction, context) ->
+                }.collect { [transaction, context] ->
                     state.update {
                         it.copy(
                             entity = transaction.toTransaction(context),
@@ -50,7 +50,7 @@ class TransactionViewModel(
                 }
             }
         } else {
-            val newTransaction = Transaction(Clock.System.now())
+            val newTransaction = Transaction(dateTime = Clock.System.now())
             state.update { TransactionUiState(newTransaction, isModified = true) }
         }
     }
@@ -58,7 +58,7 @@ class TransactionViewModel(
     fun updateTransactionDateTime(dateTime: Instant) {
         state.update {
             it.copy(
-                entity = it.entity?.copy(dateTime = dateTime).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(dateTime = dateTime),
                 isModified = true
             )
         }
@@ -70,7 +70,7 @@ class TransactionViewModel(
                 entity = it.entity?.copy(
                     expenseAccountCurrency = accountCurrency,
                     expenseAmount = amount
-                )?.also { self -> self.id = it.entity.id },
+                ),
                 isModified = true
             )
         }
@@ -82,7 +82,7 @@ class TransactionViewModel(
                 entity = it.entity?.copy(
                     incomeAccountCurrency = accountCurrency,
                     incomeAmount = amount
-                )?.also { self -> self.id = it.entity.id },
+                ),
                 isModified = true
             )
         }
@@ -93,7 +93,7 @@ class TransactionViewModel(
             it.copy(
                 entity = it.entity?.copy(
                     payee = payee
-                )?.also { self -> self.id = it.entity.id },
+                ),
                 isModified = true
             )
         }
@@ -105,7 +105,7 @@ class TransactionViewModel(
                 entity = it.entity?.copy(
                     payeeCurrencyCode = currencyCode,
                     payeeAmount = amount
-                )?.also { self -> self.id = it.entity.id },
+                ),
                 isModified = true
             )
         }
@@ -114,7 +114,7 @@ class TransactionViewModel(
     fun updateTransactionCategory(category: Category?) {
         state.update {
             it.copy(
-                entity = it.entity?.copy(category = category).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(category = category),
                 isModified = true
             )
         }
@@ -123,7 +123,7 @@ class TransactionViewModel(
     fun updateTransactionComment(comment: String) {
         state.update {
             it.copy(
-                entity = it.entity?.copy(comment = comment).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(comment = comment),
                 isModified = true
             )
         }

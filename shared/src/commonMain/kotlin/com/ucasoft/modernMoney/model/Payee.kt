@@ -22,6 +22,7 @@ import com.ucasoft.modernMoney.db.model.Payee as DbPayee
     )
 )
 data class Payee(
+    val id: Long = 0L,
     override val name: String,
     @MapFunction("com.ucasoft.modernMoney.ui", "", `for` = [DbPayee::class])
     @MapDefault<PayeeNullableResolver>(PayeeNullableResolver::class, `for` = [ImportPayee::class])
@@ -29,9 +30,6 @@ data class Payee(
     @KOMMIterableString(";")
     val aliases: List<String> = emptyList(),
 ): KeyEntity<Long>, LogoEntity {
-
-    var id: Long = 0L
-        internal set
 
     override val key: Long
         get() = id

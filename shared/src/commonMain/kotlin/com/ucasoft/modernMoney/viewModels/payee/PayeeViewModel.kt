@@ -36,7 +36,7 @@ class PayeeViewModel(private val payeeDao: PayeeDao, id: Long?) : LogoEntityView
                 }
             }
         } else {
-            val newPayee = Payee("")
+            val newPayee = Payee(name = "")
             stateFlow.update { PayeeUiState(newPayee, isModified = true, errors = validate(newPayee)) }
         }
     }
@@ -61,7 +61,7 @@ class PayeeViewModel(private val payeeDao: PayeeDao, id: Long?) : LogoEntityView
     fun updatePayeeName(name: String) {
         stateFlow.update {
             val firstCopy = it.copy(
-                entity = it.entity?.copy(name = name).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(name = name),
                 isModified = true
             )
             firstCopy.copy(
@@ -76,7 +76,7 @@ class PayeeViewModel(private val payeeDao: PayeeDao, id: Long?) : LogoEntityView
         }
         stateFlow.update {
             val firstCopy = it.copy(
-                entity = it.entity?.copy(aliases = it.entity.aliases + alias).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(aliases = it.entity.aliases + alias),
                 isModified = true
             )
             firstCopy.copy(
@@ -88,7 +88,7 @@ class PayeeViewModel(private val payeeDao: PayeeDao, id: Long?) : LogoEntityView
     fun deletePayeeAlias(alias: String) {
         stateFlow.update {
             val firstCopy = it.copy(
-                entity = it.entity?.copy(aliases = it.entity.aliases - alias).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(aliases = it.entity.aliases - alias),
                 isModified = true
             )
             firstCopy.copy(
@@ -119,7 +119,7 @@ data class PayeeUiState(
 
     override fun updateLogo(logo: ImageBitmap?): PayeeUiState {
         return copy(
-            entity = entity?.copy(logo = logo).also { self -> self!!.id = entity!!.id  },
+            entity = entity?.copy(logo = logo),
             isModified = true
         )
     }

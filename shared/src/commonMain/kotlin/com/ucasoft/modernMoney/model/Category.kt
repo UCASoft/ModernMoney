@@ -32,14 +32,12 @@ import com.ucasoft.modernMoney.db.model.Category as DbCategory
     MapDefault(CategoryParentIdResolver::class),
 )
 data class Category(
+    val id: Long = 0L,
     override val name: String,
     val buildInLogoCode: String? = null,
     @MapFunction("com.ucasoft.modernMoney.ui", "")
     val uploadLogo: ImageBitmap? = null,
 ) : TreeViewNode<Long>, KeyEntity<Long>, LogoEntity {
-
-    var id: Long = 0L
-        internal set
 
     private val buildInLogo by lazy {
         Res.allDrawableResources[buildInLogoCode]?.let {
@@ -108,11 +106,10 @@ fun List<ImportCategory>.toModernMoney() = buildCategoryTree(this)
 private fun buildCategoryTree(categories: List<ImportCategory>, parentCategoryId: String? = null): List<Category> {
     val result = categories.filter { it.parentId == parentCategoryId }.map { category ->
         Category(
+            category.id.toLong(),
             name = category.name,
             buildInLogoCode = mapLogoResource(category.logo),
-        ).also {
-            it.id = category.id.toLong()
-        }
+        )
     }
     result.forEach { category ->
         category.children.addAll(buildCategoryTree(categories, category.id.toString()))

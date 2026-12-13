@@ -1,7 +1,6 @@
 package com.ucasoft.modernMoney.viewModels
 
 import androidx.lifecycle.ViewModel
-import com.sun.tools.javac.code.TypeAnnotationPosition.field
 import com.ucasoft.modernMoney.db.filters.Filter
 import com.ucasoft.modernMoney.model.KeyEntity
 import kotlinx.coroutines.flow.MutableStateFlow

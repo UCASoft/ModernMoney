@@ -27,13 +27,11 @@ import com.ucasoft.modernMoney.db.model.AccountCard as DbAccountCard
     default = MapDefault(AccountCardResolver::class)
 )
 data class AccountCard(
+    val id: Long = 0L,
     @MapConvert<ImportCard, AccountCard, TypeConverter>(TypeConverter::class, "type")
     val type: String,
     val number: String
-) {
-    var id: Long = 0L
-        internal set
-}
+)
 
 class AccountCardResolver(accountCard: DbAccountCard?, context: AccountIdContext)  : AccountIdResolver<DbAccountCard, AccountIdContext>(accountCard, context)
 

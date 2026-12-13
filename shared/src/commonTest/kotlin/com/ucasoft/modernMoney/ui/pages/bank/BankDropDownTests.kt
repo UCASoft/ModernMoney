@@ -65,7 +65,7 @@ class BankDropDownTests {
     fun emptyRowTest() = runComposeUiTest {
         every { viewModel.listState } returns MutableStateFlow(
             BanksUiState(listOf(
-                Bank("ABank")
+                Bank(name = "ABank")
             ))
         )
         setContent {
@@ -86,7 +86,7 @@ class BankDropDownTests {
     fun noEmptyRowTest() = runComposeUiTest {
         every { viewModel.listState } returns MutableStateFlow(
             BanksUiState(listOf(
-                Bank("ABank")
+                Bank(name = "ABank")
             ))
         )
         setContent {
@@ -105,10 +105,10 @@ class BankDropDownTests {
 
     @Test
     fun currentBankTest() = runComposeUiTest {
-        val cBank = Bank("CBank")
+        val cBank = Bank(name = "CBank")
         every { viewModel.listState } returns MutableStateFlow(
             BanksUiState(listOf(
-                Bank("ABank"),
+                Bank(name = "ABank"),
                 cBank
             ))
         )

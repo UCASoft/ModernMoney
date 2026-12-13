@@ -33,7 +33,7 @@ class BankViewModel(private val bankDao: BankDao, id: Long?): LogoEntityViewMode
                 }
             }
         } else {
-            val newBank = Bank("")
+            val newBank = Bank(name = "")
             stateFlow.update { BankUiState(newBank, isModified = true, errors = validate(newBank, allBanks)) }
         }
     }
@@ -56,7 +56,7 @@ class BankViewModel(private val bankDao: BankDao, id: Long?): LogoEntityViewMode
     fun updateBankName(name: String) {
         stateFlow.update {
             val firstCopy = it.copy(
-                entity = it.entity?.copy(name = name).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(name = name),
                 isModified = true
             )
             firstCopy.copy(
@@ -81,7 +81,7 @@ data class BankUiState(
 
     override fun updateLogo(logo: ImageBitmap?): BankUiState {
         return copy(
-            entity = entity?.copy(logo = logo).also { self -> self!!.id = entity!!.id  },
+            entity = entity?.copy(logo = logo),
             isModified = true
         )
     }

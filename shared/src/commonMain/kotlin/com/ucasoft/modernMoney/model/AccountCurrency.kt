@@ -28,12 +28,10 @@ import com.ucasoft.modernMoney.db.model.AccountCurrencyWithCurrency
     [DbAccountCurrency::class]
 )
 data class AccountCurrency (
+    val id: Long = 0L,
     val accountId: Long = 0L,
     val currency: Currency
 ) {
-    var id: Long = 0L
-        internal set
-
     var balance: Double = 0.0
         internal set
 }

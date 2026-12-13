@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,12 +17,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ucasoft.components.treeview.TreeView
 import com.ucasoft.modernMoney.model.Category
-import com.ucasoft.modernMoney.ui.EntityCard
 import com.ucasoft.modernMoney.ui.components.EntityDropDown
 import com.ucasoft.modernMoney.viewModels.category.CategoriesViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryDropDown(
     current: Category?,
@@ -54,7 +50,7 @@ private fun CategoryDropDownDialog(
     val state by viewModel.listState.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf(current) }
 
-    val noCategory = remember { listOf(Category("-- No Category --")) }
+    val noCategory = remember { listOf(Category(name = "-- No Category --")) }
 
     val allNodes = if (isEmptyAllowed)
         noCategory + state.items

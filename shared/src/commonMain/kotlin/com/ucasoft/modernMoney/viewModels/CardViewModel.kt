@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import com.ucasoft.modernMoney.model.AccountCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class CardViewModel : ViewModel() {
@@ -13,7 +12,7 @@ class CardViewModel : ViewModel() {
         field = MutableStateFlow(CardUiState())
 
     init {
-        val newCard = AccountCard("", "")
+        val newCard = AccountCard(0L, "", "")
         state.update { CardUiState(newCard, validate(newCard)) }
     }
 

@@ -97,7 +97,7 @@ class AccountViewModel(
     fun updateAccountName(name: String) {
         state.update {
             val copy = it.copy(
-                entity = it.entity?.copy(name = name).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(name = name),
                 isModified = true
             )
             copy.copy(
@@ -109,7 +109,7 @@ class AccountViewModel(
     fun updateAccountBank(bank: Bank?) {
         state.update {
             it.copy(
-                entity = it.entity?.copy(bank = bank).also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(bank = bank),
                 isModified = true
             )
         }
@@ -118,8 +118,7 @@ class AccountViewModel(
     fun addAccountCurrency(currency: AccountCurrency) {
         state.update {
             val copy = it.copy(
-                entity = it.entity?.copy(currencies = it.entity.currencies + currency)
-                    .also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(currencies = it.entity.currencies + currency),
                 isModified = true
             )
             copy.copy(
@@ -131,8 +130,7 @@ class AccountViewModel(
     fun deleteAccountCurrency(currency: AccountCurrency) {
         state.update {
             val copy = it.copy(
-                entity = it.entity?.copy(currencies = it.entity.currencies.filter { it != currency })
-                    .also { self -> self!!.id = it.entity!!.id },
+                entity = it.entity?.copy(currencies = it.entity.currencies.filter { it != currency }),
                 isModified = true
             )
             copy.copy(
@@ -144,7 +142,7 @@ class AccountViewModel(
     fun addCard(card: AccountCard) {
         state.update {
             it.copy(
-                entity = it.entity!!.copy(cards = it.entity.cards + card).also { self -> self.id = it.entity.id }
+                entity = it.entity!!.copy(cards = it.entity.cards + card)
             )
         }
     }
@@ -153,7 +151,6 @@ class AccountViewModel(
         state.update {
             it.copy(
                 entity = it.entity!!.copy(cards = it.entity.cards.filter { it != card })
-                    .also { self -> self.id = it.entity.id }
             )
         }
     }

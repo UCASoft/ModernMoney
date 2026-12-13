@@ -24,14 +24,13 @@ import com.ucasoft.modernMoney.db.model.Bank as DbBank
     )
 )
 data class Bank(
+    @MapName("bankId", `for` = [Account::class])
+    val id: Long = 0L,
     override val name: String,
     @MapFunction("com.ucasoft.modernMoney.ui", "", `for` = [DbBank::class])
     @MapDefault<BankLogoNullResolver>(BankLogoNullResolver::class, `for` = [ImportBank::class])
     override val logo: ImageBitmap? = null
 ) : KeyEntity<Long>, LogoEntity {
-    @MapName("bankId", `for` = [Account::class])
-    var id: Long = 0L
-        internal set
 
     override val key: Long
         get() = id

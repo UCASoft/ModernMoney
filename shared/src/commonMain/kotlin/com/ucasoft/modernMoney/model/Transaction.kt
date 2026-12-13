@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.ui.graphics.Color
 import com.ucasoft.komm.abstractions.KOMMContextConverter
 import com.ucasoft.komm.abstractions.KOMMConverter
+import com.ucasoft.komm.abstractions.KOMMResolver
 import com.ucasoft.komm.annotations.KOMMMap
 import com.ucasoft.komm.annotations.MapConfiguration
 import com.ucasoft.komm.annotations.MapConvert
@@ -43,6 +44,8 @@ import kotlin.time.Instant
         convertFunctionName = "")
 )
 data class Transaction(
+    @MapDefault<TransactionDefaultIdResolver>(TransactionDefaultIdResolver::class, `for` = [ImportTransaction::class])
+    val id: Long = 0L,
     @MapConvert<ImportTransaction, Transaction, DateTimeConverter>(DateTimeConverter::class, "date")
     val dateTime: Instant,
     @MapConvert<DbTransaction, Transaction, AccountConverter>(AccountConverter::class, "expenseCurrencyId")
@@ -75,9 +78,6 @@ data class Transaction(
     val locationId: Long? = null,
     val comment: String? = null
 ): KeyEntity<Long> {
-
-    var id: Long = 0L
-        internal set
 
     override val key: Long
         get() = id
@@ -218,3 +218,8 @@ class ImportCategoryConverter(source: ImportTransaction, context: ImportTransact
 }
 
 class TransactionNullableResolver(destination: Transaction?) : NullableResolver<Transaction, Long?>(destination)
+
+class TransactionDefaultIdResolver(destination: Transaction?): KOMMResolver<Transaction?, Long>(destination) {
+
+    override fun resolve() = 0L
+}

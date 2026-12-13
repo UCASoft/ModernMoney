@@ -25,7 +25,7 @@ class CategoryViewModel(private val categoryDao: CategoryDao, id: Long?) : LogoE
                     stateFlow.update { it.copy(entity = category.category.toCategory(), isLoading = false, parentCategory = category.parent?.toCategory()) }
                 }
             } else {
-                val category = Category("")
+                val category = Category(name = "")
                 stateFlow.update {
                     CategoryUiState(category, isModified = true, errors = validate(category, null))
                 }
@@ -57,7 +57,7 @@ class CategoryViewModel(private val categoryDao: CategoryDao, id: Long?) : LogoE
         viewModelScope.launch {
             stateFlow.update {
                 val copy = it.copy(
-                    entity = it.entity?.copy(name = name).also { self -> self!!.id = it.entity!!.id },
+                    entity = it.entity?.copy(name = name),
                     isModified = true
                 )
                 copy.copy(
@@ -71,7 +71,7 @@ class CategoryViewModel(private val categoryDao: CategoryDao, id: Long?) : LogoE
         viewModelScope.launch {
             stateFlow.update {
                 it.copy(
-                    entity = it.entity?.copy(buildInLogoCode = buildInLogoCode, uploadLogo = null).also { self -> self!!.id = it.entity!!.id },
+                    entity = it.entity?.copy(buildInLogoCode = buildInLogoCode, uploadLogo = null),
                     isModified = true
                 )
             }
@@ -105,7 +105,7 @@ data class CategoryUiState(
 
     override fun updateLogo(logo: ImageBitmap?): CategoryUiState {
         return copy(
-            entity = entity?.copy(buildInLogoCode = null, uploadLogo = logo).also { self -> self!!.id = entity!!.id },
+            entity = entity?.copy(buildInLogoCode = null, uploadLogo = logo),
             isModified = true
         )
     }
