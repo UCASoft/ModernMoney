@@ -16,23 +16,26 @@ import com.ucasoft.android.xml.decoder.getXmlDecode
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.IImportPluginCallback
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.IImportPluginInterface
 import com.ucasoft.modernMoney.plugin.interfaces.aidl.imports.model.ImportPluginData
+import com.ucasoft.modernMoney.plugin.interfaces.aidl.parsers.IParserPluginInterface
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportPluginCallback
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportSource
 import com.ucasoft.modernMoney.plugin.interfaces.imports.model.toModel
+import com.ucasoft.modernMoney.plugin.interfaces.parsers.ParserInfo
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.serializer
 import java.io.ByteArrayOutputStream
 
 actual class PluginManager(private val context: Context) {
 
-    actual inline fun <reified T: PluginInfo> loadPlugins()
-        = loadPlugins(T::class.java)
+    actual inline fun <reified T> loadPlugins() = loadPlugins(serializer<T>())
 
-    fun <T: PluginInfo> loadPlugins(clazz: Class<T>) =
+    fun <T> loadPlugins(serializer: KSerializer<T>) =
         context.packageManager.queryIntentServices(Intent("com.ucasoft.modernMoney.PLUGIN"), PackageManager.GET_META_DATA).mapNotNull {
-            it.toPluginInfo(context, clazz)
+            it.toPluginInfo(context, serializer)
         }
 
-    actual fun initImportPlugin(pluginInfo: PluginInfo, source: ImportSource?, callback: ImportPluginCallback) {
+    actual fun initImportPlugin(pluginInfo: PluginInfo<*>, source: ImportSource?, callback: ImportPluginCallback) {
         initPlugin(pluginInfo, { IImportPluginInterface.Stub.asInterface(it) }) { plugin, finish ->
             plugin.startImport(source, object : IImportPluginCallback.Stub() {
                 override fun onProgress(
@@ -70,8 +73,15 @@ actual class PluginManager(private val context: Context) {
         }
     }
 
+    actual fun initParserPlugin(pluginInfo: PluginInfo<ParserInfo>, source: String) {
+        initPlugin(pluginInfo, { IParserPluginInterface.Stub.asInterface(it) }) { plugin, finish ->
+            plugin.parse(source)
+            finish()
+        }
+    }
+
     private fun <PI> initPlugin(
-        pluginInfo: PluginInfo,
+        pluginInfo: PluginInfo<*>,
         fetchPluginInterface: (IBinder?) -> PI,
         invokePlugin: (PI, () -> Unit) -> Unit
     ) {
@@ -97,7 +107,7 @@ actual class PluginManager(private val context: Context) {
     }
 }
 
-fun <T: PluginInfo> ResolveInfo.toPluginInfo(context: Context, clazz: Class<T>): T? {
+fun <T> ResolveInfo.toPluginInfo(context: Context, typeSerializer: KSerializer<T>): PluginInfo<T>? {
     val serviceInfo = this.serviceInfo
     val metaData = serviceInfo.metaData
     val infoId = metaData.getInt("com.ucasoft.modernMoney.PLUGIN_INFO", 0)
@@ -106,26 +116,26 @@ fun <T: PluginInfo> ResolveInfo.toPluginInfo(context: Context, clazz: Class<T>):
     }
 
     val pluginResources = context.packageManager.getResourcesForApplication(serviceInfo.applicationInfo)
-    val info = pluginResources.getXmlDecode<RemotePluginInfo>(infoId)
+    val info = pluginResources.getXmlDecode<RemotePluginInfo<T>>(infoId, RemotePluginInfo.serializer(typeSerializer))
     val icon = context.packageManager.getApplicationIcon(serviceInfo.applicationInfo)
     return PluginInfo(
-            author = serviceInfo.packageName,
-            packageName = serviceInfo.packageName,
-            serviceClassName = serviceInfo.name,
-            icon = icon.toByteArray(),
-            title = info.title,
-            description = info.description,
-            type = info.type
-        )
+        author = serviceInfo.packageName,
+        packageName = serviceInfo.packageName,
+        serviceClassName = serviceInfo.name,
+        icon = icon.toByteArray(),
+        title = info.title,
+        description = info.description,
+        type = info.type,
+        typeInfo = info.typeInfo
+    )
 }
 
 @Serializable
-data class RemotePluginInfo(
+data class RemotePluginInfo<T>(
     val type: PluginType,
     val title: String,
     val description: String,
-    val numbers: String = "",
-    val pushPackages: String = ""
+    val typeInfo: T? = null
 )
 
 fun Drawable.toByteArray(): ByteArray {

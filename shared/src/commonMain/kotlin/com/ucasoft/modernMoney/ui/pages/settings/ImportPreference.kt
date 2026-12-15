@@ -21,7 +21,6 @@ import com.ucasoft.components.fileSelectors.rememberJsonPicker
 import com.ucasoft.modernMoney.imports.ImportPluginProcessor
 import com.ucasoft.modernMoney.imports.ImportStatus
 import com.ucasoft.modernMoney.imports.ProgressStatus
-import com.ucasoft.modernMoney.plugin.interfaces.PluginInfo
 import com.ucasoft.modernMoney.plugin.interfaces.PluginManager
 import com.ucasoft.modernMoney.plugin.interfaces.PluginType
 import com.ucasoft.modernMoney.ui.toImageBitmap
@@ -42,7 +41,7 @@ fun ImportPreference() {
     var importProviderId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val providers = remember(pluginManager) {
-        pluginManager.loadPlugins<PluginInfo>()
+        pluginManager.loadPlugins<Unit>()
             .filter { it.type == PluginType.IMPORT }
     }
 

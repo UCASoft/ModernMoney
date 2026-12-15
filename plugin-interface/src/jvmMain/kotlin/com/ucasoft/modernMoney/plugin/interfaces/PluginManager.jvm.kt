@@ -2,13 +2,14 @@ package com.ucasoft.modernMoney.plugin.interfaces
 
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportPluginCallback
 import com.ucasoft.modernMoney.plugin.interfaces.imports.ImportSource
+import com.ucasoft.modernMoney.plugin.interfaces.parsers.ParserInfo
 
 actual class PluginManager {
-    actual inline fun <reified T: PluginInfo> loadPlugins(): List<T> = emptyList()
+    actual inline fun <reified T> loadPlugins(): List<PluginInfo<T>> = emptyList()
 
-    actual fun initImportPlugin(pluginInfo: PluginInfo, source: ImportSource?, callback: ImportPluginCallback) {
+    actual fun initImportPlugin(pluginInfo: PluginInfo<*>, source: ImportSource?, callback: ImportPluginCallback) {
     }
 
-    actual fun initParserPlugin(pluginInfo: PluginInfo, source: String) {
+    actual fun initParserPlugin(pluginInfo: PluginInfo<ParserInfo>, source: String) {
     }
 }
